@@ -1,33 +1,29 @@
 # Plately — Architecture Decision Records
 
-Architecture Decision Records (ADRs) capture important technical decisions, their context, alternatives, and consequences.
-
-These records support the MVP design; they do not imply that the proposed choices have been approved or implemented.
+ADRs capture important decisions, context, alternatives, and consequences.
 
 ## Status definitions
-
-- **Proposed** — recommendation for team review; not yet approved.
+- **Proposed** — recommendation for review.
 - **Accepted** — explicitly agreed and selected.
 - **Superseded** — replaced by a later decision.
 - **Deprecated** — no longer recommended.
 
 ## Decision log
 
-| ADR | Topic | Current status | Summary |
+| ADR | Topic | Status | Summary |
 |---|---|---|---|
-| [0001](0001-modular-monolith.md) | Application architecture | Proposed | Start with a modular monolith rather than microservices. |
-| [0002](0002-database-and-persistence.md) | Database and persistence | Proposed | PostgreSQL with SQLAlchemy and Alembic. |
-| [0003](0003-reservation-stock-allocation.md) | Reservation and stock allocation | Accepted | A successful reservation immediately claims stock; no temporary hold or automatic expiry. |
-| [0004](0004-reservation-vs-order.md) | Reservation as the core transaction | Accepted | Use one `Reservation` entity; no separate `Order` entity in the MVP. |
-| [0005](0005-payment-webhooks.md) | Payment handling | Proposed | Payment method is undecided; provider/webhook integration is not a prerequisite for reservations. |
+| [0001](0001-modular-monolith.md) | Application architecture | Proposed | Start with a modular monolith. |
+| [0002](0002-database-and-persistence.md) | Database and persistence | Proposed | PostgreSQL, SQLAlchemy, Alembic. |
+| [0003](0003-reservation-stock-allocation.md) | Reservation and stock allocation | Superseded | Previous reservation model; Plately no longer reserves or allocates stock. |
+| [0004](0004-reservation-vs-order.md) | Reservation as core transaction | Superseded | Previous reservation model; no Reservation or Order transaction in current MVP. |
+| [0005](0005-payment-webhooks.md) | Customer payment handling | Superseded | Customers pay businesses directly; Plately does not process food purchases. |
+| [0006](0006-business-subscription-and-promotion.md) | Business monetization | Accepted | Subscription-first revenue plus optional paid promotion; no per-box commission initially. |
+| [0007](0007-qr-attribution-and-deferred-points.md) | QR attribution and deferred loyalty | Accepted | Staff-confirmed QR purchase events feed analytics and hidden internal points; redemption is deferred. |
 
 ## How to add an ADR
-
-1. Give the decision a sequential number.
-2. Describe the context and constraints.
-3. List realistic options, including the status quo.
-4. State the recommendation and its consequences.
-5. Keep unresolved product or commercial policy separate from technical implementation.
-6. Do not mark an ADR Accepted until the team explicitly agrees.
-
-An accepted ADR should remain in the history if it is later superseded; update its status and link the replacing decision.
+1. Assign the next sequential number.
+2. Describe context and constraints.
+3. List realistic options.
+4. State the decision and consequences.
+5. Keep unresolved policy separate.
+6. Mark Accepted only after explicit agreement.

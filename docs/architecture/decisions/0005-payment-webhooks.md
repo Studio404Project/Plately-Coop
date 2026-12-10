@@ -1,44 +1,14 @@
-# ADR 0005: Payment Handling
+# ADR 0005: Customer Payment Handling
 
-- **Status:** Proposed
+- **Status:** Superseded
 - **Date:** 2026-12-10
-- **Decision owners:** Plately project team
 
 ## Context
+An earlier concept considered collecting customer payments in Plately or selecting an online payment provider. That is not the current product model.
 
-The core Plately flow is: a business publishes available Surprise Boxes, a customer reserves a quantity in the app, and the customer visits the business to collect the reservation.
+## Superseding decision
+Customers pay the food business directly at the business using its existing payment methods. Plately does not collect or redistribute the price of Surprise Boxes and does not require food-sale checkout, payment webhooks, refunds, or payouts.
 
-The reservation itself immediately claims the stock. It is not waiting for an online payment to complete, and no payment countdown or temporary stock hold is part of the core flow.
+Plately may later process **business subscription and paid-promotion fees**. That is a separate business-to-platform billing flow and requires its own provider and commercial decision.
 
-The payment method and timing have not yet been selected.
-
-## Options to evaluate
-
-1. Payment at the business during collection (for example, using the business's existing payment methods).
-2. Online payment in the app before collection.
-3. Support more than one payment method, if operationally and technically justified.
-
-## Current direction
-
-Do not make an external payment provider, checkout session, or webhook integration a prerequisite for implementing the reservation flow.
-
-First decide how customers pay and how businesses receive funds. If online payments are later selected, evaluate provider capabilities and document the integration in a follow-up ADR.
-
-Regardless of payment method:
-
-- A client-side message must not be treated as proof of an online payment.
-- If provider webhooks are used, signatures must be verified and events processed idempotently.
-- Payment failures must not silently undo a valid reservation; any stock release must follow an explicit cancellation/fulfilment policy.
-
-## Open decisions
-
-- Is payment made at the business during pickup or in the app?
-- Which payment methods are needed for the pilot?
-- If online payment is introduced, which provider supports the pilot market and required payout model?
-- How are refunds and business payouts handled?
-
-## Consequences
-
-- Reservation and stock allocation can be implemented independently of payment-provider selection.
-- The MVP avoids premature integration work.
-- Payment operations and commercial terms remain an explicit follow-up decision.
+See [Business Model](../../business-model.md) and [ADR 0006](0006-business-subscription-and-promotion.md).

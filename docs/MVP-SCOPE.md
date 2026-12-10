@@ -6,246 +6,188 @@
 > **Last updated:** 2026-12-10
 
 ## 1. Product definition
+Plately is a local discovery and marketing platform for food businesses that want to attract customers to buy edible surplus through discounted **Surprise Boxes**.
 
-Plately is a platform that helps restaurants and other food businesses sell edible surplus food at a reduced price instead of discarding it.
+A business publishes an offer. Plately displays its general description, price, location, indicative quantity, and availability window to nearby users. The customer visits the business and purchases boxes directly from staff, paying through the business's normal payment methods.
 
-Customers discover nearby offers, reserve available Surprise Boxes in the app, then collect their reservations directly from the business during a defined pickup window.
+Plately does not take customer payment for the boxes, create reservations, guarantee stock at arrival, or manage delivery. It is not a conventional online ordering marketplace.
 
-Plately is not a food-delivery service, courier fleet, table-booking platform, or full restaurant ordering marketplace. The initial product focuses on connecting surplus food supply with nearby customers and making reservation, payment, and pickup reliable.
+## 2. Value proposition
 
-## 2. Problem and value proposition
+### Businesses
+- Reach nearby people who may visit specifically to buy surplus.
+- Recover some value from food that might otherwise be discarded.
+- Attract new visitors who may become regular customers.
+- Promote surplus without replacing the existing POS.
+- See discovery and purchase-attribution statistics.
 
-### For food businesses
+### Customers
+- Discover discounted Surprise Boxes nearby.
+- See business address, price, general contents/category, and availability window.
+- Buy directly from the business, choosing any quantity currently available.
+- Potentially accumulate Plately Points for confirmed purchases; redemption comes later.
 
-- Recover part of the value of food that might otherwise go unsold.
-- Reach nearby customers who are willing to purchase discounted surplus food.
-- Offer surplus without managing delivery or building a separate sales channel.
-- Learn whether publishing surplus offers can become a repeatable operational process.
-
-### For customers
-
-- Find discounted food nearby.
-- See the essential conditions before committing: price, number of boxes, a general description and relevant allergen information, and pickup time.
-- Reserve available boxes through the app.
-- Collect the order directly from the business.
-
-### Core product hypothesis
-
-If businesses can publish surplus offers quickly and customers can reserve, pay for, and collect them with minimal friction, both sides will have a reason to use Plately repeatedly.
-
-This hypothesis must be validated through restaurant interviews, customer research, and a small pilot. The MVP itself is not proof of product-market fit.
+### Core hypothesis
+If Plately makes local surplus offers visible to nearby customers and gives businesses a simple way to publish and measure those offers, businesses will pay for customer reach and promotion.
 
 ## 3. User roles
 
 ### Customer
-
-A customer can:
-
-- Create and manage an account.
-- Browse available offers.
-- View offer details and pickup conditions.
-- Reserve an available quantity.
-- Pay for a reservation.
-- Receive an order confirmation and a pickup code or QR token.
-- Present the token at collection.
-- Review an order after it has been completed.
+- Browse nearby offers and business details.
+- Visit the business and buy directly from staff.
+- Choose any quantity the business has available; Plately imposes no per-customer cap.
+- Present a personal Plately QR at purchase for attribution.
+- View purchase activity and, when enabled, points balance.
+- Redeem points only after a separately launched Rewards programme.
 
 ### Business partner
-
-A business partner can:
-
-- Create and manage a business account/profile.
-- Create, edit, publish, and deactivate offers.
-- Set an offer description, price, available quantity, and pickup window.
-- View reservations and their payment/pickup statuses.
-- Verify a customer's pickup token and mark an order as collected.
+- Manage a business profile.
+- Create, edit, publish, pause, and close Surprise Box offers.
+- Set description, price per box, indicative quantity, location, and availability window.
+- Mark offers sold out/unavailable.
+- Scan customer QR and confirm purchase and quantity.
+- View attribution analytics and subscription details.
 
 ### Administrator
+- Moderate accounts, businesses, and offers.
+- Investigate reports and suspicious attribution events.
+- Manage partner plans, promotions, and future rewards configuration.
 
-An administrator needs a minimal operational interface to:
+## 4. Core journey
+1. Business publishes a Surprise Box offer.
+2. Plately displays it to users in the relevant area.
+3. Customer discovers the offer and visits the business.
+4. Customer buys the desired number of available boxes.
+5. Customer pays the business directly.
+6. Customer may show a personal QR; staff scans and confirms purchase and quantity.
+7. Plately records a purchase-attribution event and may accrue internal points.
+8. Business updates offer status when stock is sold out or the offer ends.
 
-- Review and disable accounts or offers when necessary.
-- Inspect orders and their state transitions.
-- Help resolve basic support cases.
-- Access enough information to investigate failed or disputed fulfilment.
+There is no in-app reservation, order, checkout, pickup token, or payment flow. Displayed quantity is informational and may change before arrival. The business controls actual stock and sale.
 
-The exact scope of administration can remain small during the pilot.
-
-## 4. Core customer and partner journey
-
-1. A business partner creates an offer for available surplus food.
-2. The offer becomes visible to customers in the relevant area.
-3. A customer opens the offer and checks its description, price, quantity, and pickup window.
-4. The customer selects a quantity and makes a reservation.
-5. Plately immediately deducts the reserved quantity from the offer's available stock and confirms the reservation.
-6. The customer visits the business during the pickup window.
-7. The business verifies the reservation (for example, using a pickup code or QR token) and marks it as collected.
-8. The customer can leave feedback after successful fulfilment.
-
-Reservation creation immediately claims the selected quantity. There is no temporary stock hold, payment countdown, or automatic expiry. Cancellation and no-show handling must be specified before implementation.
-
-## 5. MVP feature scope
-
-The initial MVP should contain only the capabilities required to complete the core journey reliably.
+## 5. MVP scope
 
 ### Customer-facing
-
-- Registration, login, and basic account management.
-- Discovery of nearby available offers.
-- Offer details, including price, quantity, and pickup window.
-- Reservation of available quantity.
-- Reservation confirmation and pickup code/QR token.
-- Order status and basic order history.
-- Review or rating after a completed order.
+- Nearby discovery and offer browsing.
+- Offer details: business, address, price per box, general contents/category, availability window, indicative quantity.
+- Personal QR identity.
+- Basic purchase activity history.
+- Internal Plately Points ledger; no redemption in initial release.
 
 ### Business-facing
-
 - Business registration/profile.
-- Offer creation, editing, publishing, and deactivation.
-- Offer quantity and pickup-window management.
-- Reservation list and order status visibility.
-- Pickup-token verification and collection confirmation.
+- Surprise Box offer creation, editing, publishing, pausing, and closure.
+- Indicative quantity and availability-window management.
+- Sold-out/unavailable status.
+- QR scanning and purchase confirmation in Business Dashboard.
+- Reported quantity confirmation.
+- Basic analytics: views, interactions, QR-confirmed purchases, reported quantities.
 
 ### Operational
+- Admin moderation.
+- Audit trail for offer changes and purchase-attribution events.
+- QR replay and duplicate-scan protection.
+- Basic partner support.
 
-- Basic administrator access.
-- Basic account and offer moderation.
-- Order inspection for support and dispute handling.
-- Clear status transitions and failure messages.
+## 6. Out of scope
+- Reservations, carts, online checkout, or customer payments to Plately.
+- Platform-managed refunds, payouts, or food-order fulfilment.
+- Delivery or courier fleet.
+- Full menus and conventional food ordering.
+- Per-customer box limits imposed by Plately.
+- Real-time stock synchronization or mandatory POS integration.
+- AI demand prediction, expiry estimation, or dynamic pricing.
+- Redeemable points, cash-equivalent rewards, or a platform-funded universal rewards pool.
+- Advanced loyalty tiers, referral rewards, and cross-partner redemption.
 
-## 6. Explicitly out of scope for the first MVP
+## 7. Product rules
 
-The following ideas may be revisited after validation, but they are not required to test the core product hypothesis:
+### Surprise Box
+- Each offer represents a number of Surprise Boxes, not individually selectable dishes.
+- Exact composition may vary with available surplus.
+- Business must provide a clear general description and required allergen information; detailed disclosure rules remain to be validated.
 
-- Delivery, couriers, or a delivery fleet.
-- A full restaurant menu and conventional food-ordering marketplace.
-- Table reservations.
-- Replacing a restaurant's POS or inventory system.
-- AI-based demand prediction or expiry estimation.
-- Dynamic pricing recommendations.
-- POS integrations, including Poster integration.
-- Personalized recommendations.
-- Loyalty programs, subscriptions, or referral systems.
-- Paid promoted placements and advertising.
-- Advanced business analytics.
-- Expansion into non-food surplus categories.
+### Availability and purchase
+- No reservation or temporary stock allocation in Plately.
+- Customer purchases directly from the business on arrival.
+- Customer may buy any quantity the business is willing and able to sell.
+- Displayed quantity is indicative, not guaranteed live inventory.
+- Business is responsible for updating or closing sold-out offers.
+- Interface must clearly state that availability is not guaranteed until purchase at the business.
 
-## 7. Product rules that require validation
+### QR purchase attribution
+- Customer QR identifies the Plately account; it is not a payment instrument or proof of payment.
+- Staff scans the QR and explicitly confirms the on-site purchase and quantity in Business Dashboard.
+- Server records an auditable event and prevents duplicate processing.
+- Event is staff-confirmed attribution, not independently verified POS accounting.
+- QR workflow should be quick and must not block an ordinary sale if customer does not participate.
 
-These decisions affect the product, business model, and technical design. They should not be silently assumed.
+### Business model
+- Initial revenue direction: monthly business subscription plus optional paid promotion.
+- Customer pays business directly; Plately does not collect box-sale amounts.
+- No per-box commission initially because complete sales data is unavailable without POS integration.
+- Subscription tiers, prices, trial, promotion pricing, and billing provider remain undecided.
 
-### Offer format
+### Points and future Rewards
+- Confirmed purchase events may accrue internal points from the beginning, even while the balance/UI is hidden.
+- Points are not money, have no guaranteed cash value, and cannot be redeemed in the MVP.
+- Keep an auditable points ledger; corrections use compensating entries.
+- Future Rewards may offer partner-funded benefits or other funded rewards.
+- Do not promise redemption, conversion rate, expiry, or monetary value before funding and rules are published.
+- Initial MVP must not create an unfunded financial liability for Plately.
 
-- **Initial format: Surprise Boxes.** Each offer represents a number of boxes with a broadly described category or expected contents, not a menu of individually selectable dishes. The exact combination may vary with the surplus available.
-- What minimum information must a business provide about the box, ingredients, allergens, dietary suitability, and possible substitutions?
-- How should the interface explain that the exact contents are not guaranteed, while still giving customers enough information to make an informed choice?
+## 8. Quality and security requirements
+- QR identifiers must be unguessable and not expose internal user IDs.
+- Protect QR scanning and purchase confirmation with business-member authorization.
+- Prevent duplicate scans and duplicate point accrual.
+- Audit who confirmed a purchase, when, for which business, and reported quantity.
+- Do not treat reported quantity as verified POS inventory.
+- Restrict business users to their own offers and analytics.
+- Minimize personal data and make non-reservation/availability disclaimers clear.
 
-### Availability and reservations
+## 9. Success metrics
 
-- A successful reservation immediately makes the selected quantity unavailable to other customers.
-- There is no temporary stock hold, payment countdown, or automatic reservation expiry.
-- Can a customer reserve more than one unit of the same offer?
-- Under what conditions can a reservation be cancelled and its quantity returned to availability?
-- What is the operational process for no-shows?
+### Supply and business adoption
+- Businesses onboarded and publishing.
+- Offers per business over time.
+- Repeat publication and partner retention.
+- Subscription conversion and churn once paid plans launch.
 
-### Pickup and fulfilment
+### Discovery and demand
+- Offer impressions and detail views.
+- Click-throughs to business details/directions.
+- QR-confirmed visits/purchases.
+- Reported boxes sold in confirmed events.
+- Repeat customer visit rate.
 
-- How long is the pickup window?
-- What happens when a customer arrives late or does not arrive?
-- What happens if a business closes unexpectedly or cannot provide the paid order?
-- Can a business cancel an offer or reservation after payment?
+### Platform effectiveness
+- View-to-QR-confirmed-purchase conversion.
+- Customer/business acquisition cost.
+- Revenue per business and subscription retention.
+- Share of businesses reporting measurable value.
 
-### Payments and commercial terms
+QR-confirmed events are attribution signals, not complete sales accounting. Metrics must distinguish staff-confirmed Plately purchases from total business sales.
 
-- Is payment made at the business during collection or in the app?
-- Which payment methods are suitable for the pilot market?
-- Who pays the platform commission: the business, the customer, or both?
-- How is commission calculated, and how are payment-provider fees handled?
-- How and when are funds transferred to business partners?
-- If online payment is introduced, what are the refund rules for cancellations, failed fulfilment, and other exceptional cases?
+## 10. Open decisions
+1. Pilot city and business categories.
+2. Required contents, ingredients, and allergen disclosures.
+3. Subscription tiers, prices, trial, and billing terms.
+4. Paid promotion formats and pricing.
+5. QR scan/confirmation UX and staff permissions.
+6. Whether QR requires an account; anonymous browsing policy.
+7. Anti-abuse and purchase-event correction policy.
+8. Points accrual rate and accounting policy; redemption remains deferred.
+9. Authentication, notifications, privacy, and retention.
 
-No commission rate, offer price, partner fee, or payout schedule is fixed by this document. These require market validation and unit-economics analysis.
-
-### Trust and moderation
-
-- What minimum information must be shown about food contents and allergens?
-- How are ratings and reviews moderated?
-- What evidence is needed to resolve a disputed or incorrectly fulfilled order?
-- What checks are required before a business can publish offers?
-
-### Pilot
-
-- Which city or geographic area should be used for the first pilot?
-- Which types of food businesses should be approached first?
-- What minimum number of active partners and offers is needed to learn from the pilot?
-
-## 8. Reliability, security, and quality requirements
-
-The MVP must protect the core transaction even if its interface is simple.
-
-- Prevent two customers from purchasing the same remaining unit.
-- Ensure each pickup token is unique, tied to the correct order, and usable only once.
-- Restrict business users to their own offers and orders.
-- Keep order and payment states consistent and auditable.
-- Provide clear outcomes for failed payments, expired reservations, cancellations, and failed pickup.
-- Collect only the personal data needed to operate the service.
-- Avoid exposing customer or business information to unauthorized users.
-
-## 9. MVP success metrics
-
-The pilot should measure behaviour and operational reliability rather than vanity metrics alone.
-
-### Supply
-
-- Number of businesses onboarded.
-- Number of businesses publishing offers.
-- Number of offers published per business over time.
-- Share of partners that publish again after their first offer.
-
-### Demand and conversion
-
-- Number of available offers and units.
-- Units reserved and sold.
-- Offer-view-to-reservation conversion.
-- Reservation-to-successful-payment conversion.
-- Repeat purchase rate.
-
-### Fulfilment and quality
-
-- Share of paid orders successfully collected.
-- Cancellation, refund, no-show, and failed-fulfilment rates.
-- Customer and partner feedback.
-- Support cases and their causes.
-
-Numerical targets should be set after the pilot geography, partner segment, and baseline assumptions are defined.
-
-## 10. Dependencies and open decisions
-
-The following decisions should be resolved before the MVP implementation is considered fully specified:
-
-1. Initial pilot city and business categories.
-2. Required Surprise Box description, ingredients, allergen and dietary information.
-3. Cancellation, no-show, late pickup, and failed-fulfilment policies.
-4. Payment method and any required refund/payout flow.
-5. Partner onboarding and pickup verification process.
-6. Commission model and basic unit economics.
-7. Minimum administration and customer-support workflow.
-
-## 11. Suggested implementation order
-
-1. Finalize the customer, business, and exception flows.
-2. Define the order state machine and reservation lifecycle.
-3. Define the initial data model and API boundaries.
-4. Implement authentication and business profiles.
-5. Implement offer management and availability.
-6. Implement discovery and reservation with stock protection.
-7. Integrate payment and payment confirmation.
-8. Implement pickup-token verification and order completion.
-9. Add basic reviews, administration, and support visibility.
-10. Test end-to-end flows with pilot partners before public release.
+## 11. Implementation order
+1. Offer publication and discovery.
+2. Business accounts and offer management.
+3. Customer identity and personal QR.
+4. Business Dashboard QR scanning and purchase confirmation.
+5. Event ledger, duplicate protection, and basic analytics.
+6. Subscription/billing after commercial terms are defined.
+7. Pilot and validate willingness to pay.
+8. Funded Rewards redemption only after economics and partner funding are established.
 
 ## 12. Scope principle
-
-Build the smallest reliable flow that takes a real surplus-food offer from publication to paid customer pickup.
-
-Anything that does not help validate that flow should remain outside the first MVP until research or pilot evidence justifies adding it.
+Build the smallest reliable flow from publication to customer discovery and on-site purchase, while giving businesses credible evidence of reach and purchases attributed to Plately. Do not build online ordering, reservations, food payments, inventory control, or an unfunded rewards liability unless pilot evidence justifies a change.

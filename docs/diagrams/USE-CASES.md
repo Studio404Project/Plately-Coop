@@ -1,123 +1,81 @@
-# Plately — MVP Use Case Diagram
+# Plately — MVP Use Cases
 
-> **Status:** Draft  
-> **Scope:** Initial MVP  
-> **Related document:** [MVP Scope](../MVP-SCOPE.md)  
-> **Notation:** Mermaid flowchart arranged as a UML use-case-style overview. Mermaid does not provide a native UML use-case diagram syntax.
+> Status: Draft for team review. Mermaid flowchart is used as a UML use-case-style overview.
 
-## 1. Actors and use cases
-
-This diagram shows the main actors and the capabilities included in the MVP. It intentionally excludes features marked out of scope in the MVP Scope document.
+## Actors and use cases
 
 ```mermaid
 flowchart LR
     Customer([Customer])
-    Business([Business Partner])
+    Staff([Business Staff])
     Admin([Administrator])
-
-    subgraph Plately["Plately Platform"]
-        direction TB
-
-        subgraph CustomerCases["Customer use cases"]
-            UC1([Register / log in])
-            UC2([Browse nearby offers])
-            UC3([View offer details])
-            UC4([Reserve offer quantity])
-            UC5([View reservation and pickup code])
-            UC7([Present pickup code])
-            UC8([Review completed order])
-        end
-
-        subgraph BusinessCases["Business use cases"]
-            UB1([Manage business profile])
-            UB2([Create and manage offers])
-            UB3([Set quantity and pickup window])
-            UB4([View reservations])
-            UB5([Verify pickup code])
-            UB6([Mark order as collected])
-        end
-
-        subgraph AdminCases["Administrator use cases"]
-            UA1([Review accounts and offers])
-            UA2([Disable account or offer])
-            UA3([Inspect orders])
-            UA4([Assist with support cases])
-        end
+    subgraph Platform["Plately Platform"]
+      UC1([Browse nearby offers])
+      UC2([View offer and business details])
+      UC3([Visit business and buy boxes])
+      UC4([Present personal QR])
+      UC5([View purchase activity and points])
+      UB1([Manage business profile])
+      UB2([Publish and manage Surprise Box offers])
+      UB3([Set price, indicative quantity and availability])
+      UB4([Mark offer sold out or unavailable])
+      UB5([Scan customer QR and confirm purchase])
+      UB6([View analytics and subscription])
+      UA1([Moderate businesses and offers])
+      UA2([Inspect attribution events])
     end
-
     Customer --- UC1
     Customer --- UC2
     Customer --- UC3
     Customer --- UC4
-    Customer --- UC6
-    Customer --- UC7
-    Customer --- UC8
-
-    Business --- UB1
-    Business --- UB2
-    Business --- UB3
-    Business --- UB4
-    Business --- UB5
-    Business --- UB6
-
+    Customer --- UC5
+    Staff --- UB1
+    Staff --- UB2
+    Staff --- UB3
+    Staff --- UB4
+    Staff --- UB5
+    Staff --- UB6
     Admin --- UA1
     Admin --- UA2
-    Admin --- UA3
-    Admin --- UA4
-
 ```
 
-## 2. Main customer purchase scenario
-
-The following sequence describes the expected successful path. Exceptional paths such as payment failure, expired reservation, cancellation, refund, and failed fulfilment remain subject to the product decisions listed in the MVP Scope.
+## Customer and business scenario
 
 ```mermaid
 sequenceDiagram
     actor Customer
     participant App as Plately
-    participant Business as Business Partner
-    
-    Business->>App: Publish surplus offer
-    Customer->>App: Browse nearby offers
-    App-->>Customer: Display available offers
-    Customer->>App: Open offer details
-    Customer->>App: Select quantity and reserve
-    App->>App: Atomically deduct reserved quantity from availability
-    App-->>Customer: Confirm reservation and issue pickup token
-    Customer->>Business: Present pickup token
-    Business->>App: Verify reservation
-    App-->>Business: Confirm valid reservation
-    Business->>App: Mark reservation as collected
-    App-->>Customer: Show completed reservation
-    Customer->>App: Submit review
+    participant Business as Business / Staff
+    Business->>App: Publish Surprise Box offer
+    App-->>Customer: Display nearby offer
+    Customer->>Business: Visit and request available boxes
+    Business->>Business: Sell boxes and take payment directly
+    opt Customer presents Plately QR
+      Customer->>Business: Show personal QR
+      Business->>App: Scan QR and confirm purchase quantity
+      App->>App: Record attribution event and internal points
+      App-->>Business: Confirmation
+    end
+    Business->>App: Update availability / mark sold out
 ```
 
-## 3. Order lifecycle
-
-This is a proposed high-level state model for the MVP. It distinguishes payment from fulfilment so that a paid order is not automatically treated as collected.
+## Offer lifecycle
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Reserved: Reservation created; stock claimed
-    Reserved --> Collected: Pickup verified and boxes handed over
-    Reserved --> Cancelled: Cancellation accepted
-    Reserved --> FulfilmentIssue: Business cannot fulfil reservation
-
-    Cancelled --> [*]
-    Collected --> [*]
-    Cancelled --> [*]
-    FulfilmentIssue --> [*]
+    [*] --> Draft
+    Draft --> Published
+    Published --> Paused
+    Paused --> Published
+    Published --> SoldOut
+    Published --> Completed
+    Published --> Deactivated
+    SoldOut --> [*]
+    Completed --> [*]
+    Deactivated --> [*]
 ```
 
-**Open lifecycle decisions:**
+The displayed quantity is informational. There is no reservation or real-time stock lock. The business controls actual stock.
 
-- Which party can initiate cancellation and under what conditions.
-- Whether and when a cancelled reservation's quantity returns to availability.
-- How no-shows, late arrivals, and fulfilment disputes are handled.
-- Whether payment is made at collection or online.
-
-These states are a starting point for discussion, not a finalized backend contract.
-
-## 4. Boundaries
-
-The MVP use cases do not include delivery, table booking, full-menu ordering, loyalty programs, AI recommendations, dynamic pricing, or POS integration. These remain outside the initial scope unless validation justifies a change.
+## Boundaries
+No reservations, online checkout, customer payments to Plately, delivery, full-menu ordering, or POS inventory synchronization. QR confirmation is an attribution mechanism, not independently verified POS evidence. Points may accrue internally; redeemable Rewards are deferred until funded.

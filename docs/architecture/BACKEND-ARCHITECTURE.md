@@ -1,324 +1,170 @@
 # Plately — Backend Architecture
 
-> **Status:** Proposed architecture for MVP  
-> **Scope:** Initial MVP  
-> **Runtime baseline:** Python 3.12  
-> **API framework:** FastAPI  
-> **Related documents:** [MVP Scope](../MVP-SCOPE.md) · [ER Diagram](../diagrams/ER-DIAGRAM.md) · [REST API Design](../diagrams/API-DESIGN.md)
+> Status: Proposed architecture for MVP · Python 3.12 · FastAPI  
+> Related: [MVP Scope](../MVP-SCOPE.md) · [ER Diagram](../diagrams/ER-DIAGRAM.md) · [REST API](../diagrams/API-DESIGN.md)
 
 ## 1. Architecture goals
+Support business profiles, Surprise Box publication, nearby discovery, personal QR credentials, staff-confirmed purchase attribution, internal points accounting, business analytics, and later subscription/promotion management.
 
-The backend must support the complete MVP transaction:
+The backend does not manage food checkout, reservations, orders, stock allocation, refunds, or pickup fulfilment. Customers pay businesses directly.
 
-1. A business publishes a Surprise Box offer.
-2. A customer discovers available offers.
-3. The customer reserves one or more boxes; the quantity is immediately removed from availability.
-4. The customer receives a reservation confirmation and pickup credential.
-5. The customer visits the business.
-6. The business verifies the reservation and confirms handover.
+## 2. Style
+**Modular monolith**: one FastAPI application and one relational database, organized by domain. Avoid microservices, message brokers, Kubernetes, and distributed cache for the MVP unless pilot evidence justifies them.
 
-The architecture should prioritize:
+## 3. Proposed stack
 
-- Correct stock allocation under concurrent reservations.
-- Clear authorization boundaries between customers, businesses, and administrators.
-- A small codebase that is easy to test and operate.
-- The ability to add features without prematurely splitting the application into services.
-
-## 2. Architectural style
-
-**Recommendation: modular monolith.**
-
-Run one FastAPI application and one primary relational database. Organize the code by business domain so that modules have explicit responsibilities and can be tested independently.
-
-A modular monolith is appropriate for the first pilot because it avoids distributed-system complexity while preserving boundaries between identity, businesses, offers, reservations, payments, and fulfilment.
-
-Do not introduce microservices, message brokers, Kubernetes, or a distributed cache for the initial MVP unless measured requirements justify them.
-
-## 3. Proposed technology stack
-
-| Layer | Proposed technology | Reason / notes |
+| Layer | Proposal | Notes |
 |---|---|---|
-| Language | Python 3.12 | Matches the repository's current README baseline. |
-| HTTP API | FastAPI | Already used by the existing backend entry point. |
-| Validation | Pydantic v2 | Request and response schemas, settings validation. |
-| Database | PostgreSQL | Transactions, constraints, relational data integrity. |
-| ORM | SQLAlchemy 2.x | Explicit database models and transaction handling. |
-| Migrations | Alembic | Versioned schema changes. |
-| Authentication | To be selected | Prefer a well-maintained password-hashing and token approach; do not implement cryptography manually. |
-| Tests | pytest + HTTPX | Unit and API/integration testing. |
-| ASGI server | Uvicorn | Local development and deployment runtime. |
-| Configuration | pydantic-settings | Environment-based configuration and validation. |
-| Containers | Docker Compose (development) | Reproducible local API + PostgreSQL environment. |
+| Language | Python 3.12 | README baseline |
+| API | FastAPI | Existing entry point |
+| Validation | Pydantic v2 | Schemas |
+| Database | PostgreSQL | Relational integrity |
+| ORM | SQLAlchemy 2.x | Persistence |
+| Migrations | Alembic | Schema versioning |
+| Authentication | To be selected | Use maintained security libraries |
+| Tests | pytest + HTTPX | Unit/API/integration |
+| Server | Uvicorn | ASGI |
+| Configuration | pydantic-settings | Environment settings |
+| Local containers | Docker Compose | API + database |
 
-The table is a proposal, not a record of installed dependencies. Payment provider, hosting platform, email provider, and production deployment target remain undecided.
+These are proposals, not claims about installed dependencies. Billing provider, hosting, email provider, and production topology remain undecided.
 
-## 4. High-level component view
+## 4. Component view
 
 ```mermaid
 flowchart TB
-    Client["Customer / Business Web or Mobile Client"]
-    Admin["Admin Interface"]
-    API["FastAPI Application"]
-
-    subgraph Modules["Application Modules"]
-        Auth["Identity & Access"]
-        Business["Businesses"]
-        Offers["Surprise Box Offers"]
-        Reservations["Reservations & Stock"]
-        Payments["Payments"]
-        Fulfilment["Pickup & Fulfilment"]
-        Reviews["Reviews"]
-        AdminOps["Administration"]
-    end
-
-    DB[("PostgreSQL")]
-
-    Client --> API
-    Admin --> API
-    API --> Auth
-    API --> Business
-    API --> Offers
-    API --> Reservations
-    API --> Payments
-    API --> Fulfilment
-    API --> Reviews
-    API --> AdminOps
-
-    Auth --> DB
-    Business --> DB
-    Offers --> DB
-    Reservations --> DB
-    Payments --> DB
-    Fulfilment --> DB
-    Reviews --> DB
-    AdminOps --> DB
-
+  Client["Customer App / Web"]
+  Dashboard["Business Dashboard"]
+  Admin["Admin Interface"]
+  API["FastAPI"]
+  subgraph Modules
+    Identity["Identity"]
+    Businesses["Businesses"]
+    Offers["Surprise Box Offers"]
+    Attribution["QR & Purchase Attribution"]
+    Points["Points Ledger"]
+    Analytics["Business Analytics"]
+    Subscriptions["Subscriptions & Promotions"]
+    AdminOps["Administration"]
+  end
+  DB[("PostgreSQL")]
+  Client --> API
+  Dashboard --> API
+  Admin --> API
+  API --> Identity
+  API --> Businesses
+  API --> Offers
+  API --> Attribution
+  API --> Points
+  API --> Analytics
+  API --> Subscriptions
+  API --> AdminOps
+  Identity --> DB
+  Businesses --> DB
+  Offers --> DB
+  Attribution --> DB
+  Points --> DB
+  Analytics --> DB
+  Subscriptions --> DB
+  AdminOps --> DB
 ```
 
-The diagram is logical: modules are Python packages inside one deployable application, not separate network services.
-
-## 5. Proposed backend directory structure
-
-The current `backend/app.py` is a minimal FastAPI entry point. The following structure is a target layout to introduce incrementally:
+## 5. Target package structure
 
 ```text
-backend/
-├── app/
-│   ├── main.py
-│   ├── core/
-│   │   ├── config.py
-│   │   ├── security.py
-│   │   ├── exceptions.py
-│   │   └── logging.py
-│   ├── db/
-│   │   ├── base.py
-│   │   ├── session.py
-│   │   └── migrations/
-│   ├── api/
-│   │   ├── deps.py
-│   │   └── v1/
-│   │       ├── router.py
-│   │       └── endpoints/
-│   ├── modules/
-│   │   ├── identity/
-│   │   │   ├── models.py
-│   │   │   ├── schemas.py
-│   │   │   ├── repository.py
-│   │   │   ├── service.py
-│   │   │   └── router.py
-│   │   ├── businesses/
-│   │   ├── offers/
-│   │   ├── reservations/
-│   │   ├── payments/
-│   │   ├── fulfilment/
-│   │   ├── reviews/
-│   │   └── administration/
-│   └── integrations/
-│       └── payments/
-├── tests/
-│   ├── unit/
-│   └── integration/
-├── alembic.ini
-├── pyproject.toml
-├── Dockerfile
-└── .env.example
+backend/app/
+  main.py
+  core/
+  db/
+  api/v1/
+  modules/
+    identity/
+    businesses/
+    offers/
+    purchase_attribution/
+    points/
+    analytics/
+    subscriptions/
+    administration/
+  integrations/
+    billing/
+backend/tests/
+  unit/
+  integration/
 ```
 
-Each domain module may contain:
+Add modules incrementally; this is a target, not a requirement to create empty packages immediately.
 
-- `models.py`: SQLAlchemy persistence models.
-- `schemas.py`: Pydantic request/response schemas.
-- `repository.py`: database queries and persistence operations.
-- `service.py`: business rules and transaction orchestration.
-- `router.py`: HTTP endpoints for the domain.
+## 6. Module boundaries
 
-Do not create empty files for every possible future feature at once. Add modules as their functionality is implemented. The structure is a target, not a requirement to build the entire tree in one commit.
-
-## 6. Responsibilities and boundaries
-
-| Module | Owns | Must not own |
-|---|---|---|
-| Identity | Users, authentication, sessions, account status | Business-specific permissions without membership context |
-| Businesses | Business profiles, memberships, onboarding status | Offer stock or payment processing |
-| Offers | Surprise Box descriptions, prices, pickup windows, publication status | Reservation payment state |
-| Reservations | Customer reservation, immediate quantity allocation, reservation lifecycle | Payment-provider implementation |
-| Payments | Deferred until payment method is selected; optional future integration | Stock allocation and reservation lifecycle |
-| Fulfilment | Pickup tokens, token validation, collection confirmation | Payment-provider secrets or checkout |
-| Reviews | Reviews and moderation state | Creating or completing reservations |
-| Administration | Moderation and support operations | Bypassing domain validation and audit rules |
-
-Modules may call each other's service interfaces. Avoid direct access to another module's internal repository or private implementation details.
+| Module | Owns |
+|---|---|
+| Identity | Users, authentication, sessions |
+| Businesses | Profiles, memberships, onboarding |
+| Offers | Surprise Box descriptions, prices, indicative quantity, availability/status |
+| Purchase attribution | QR validation, staff-confirmed purchase events, idempotency |
+| Points | Internal ledger, accrual, correction; no MVP redemption |
+| Analytics | Views, interactions, attributed events; not complete sales accounting |
+| Subscriptions | Business plans and billing when selected |
+| Administration | Moderation, audit, support |
 
 ## 7. Critical transaction boundaries
 
-### 7.1 Stock allocation
+### Offer availability
+Quantity is indicative. Plately does not lock or allocate physical stock. The business controls actual inventory and must mark offers sold out, paused, or completed. No reservation concurrency or stock-release logic is required.
 
-Reservation creation must be atomic.
+### QR purchase attribution
+1. Authenticate staff and verify business membership/permission.
+2. Validate customer QR credential.
+3. Collect reported box quantity and optional offer reference.
+4. Require explicit staff confirmation of an on-site purchase.
+5. Record an auditable event: user, business, staff member, timestamp, and reported quantity.
+6. Apply idempotent points accrual if eligible.
 
-The service should:
+A QR scan alone is not a purchase. Staff confirmation is an attribution signal, not independent POS proof. Prevent replay and duplicate processing.
 
-1. Start a database transaction.
-2. Lock or conditionally update the relevant offer stock.
-3. Verify that the offer is published, within its sale/pickup rules, and has enough available boxes.
-4. Allocate the requested quantity according to the selected reservation policy.
-5. Create the reservation with a price and currency snapshot.
-6. Commit the transaction.
+### Points ledger
+Points may accrue in the background while hidden in the initial UI. Use ledger entries with a unique idempotency key tied to the source event. Corrections use compensating entries. Points have no promised cash value or redemption in the MVP.
 
-If any check fails, roll back the transaction. Concurrent requests must not reserve more boxes than are available.
+### Subscription billing
+Business subscription billing is separate from food purchases. Select a provider and implement invoices, renewals, cancellations, and failed-payment handling only after commercial terms are approved.
 
-A successful reservation immediately deducts the requested quantity from offer availability. There is no temporary hold, payment countdown, or automatic expiry. PostgreSQL row-level locking or a conditional atomic update must prevent concurrent reservations from overselling. Cancellation and no-show policies determine any explicit stock restoration.
+## 8. Security and privacy
+- Keep secrets outside source control.
+- Protect QR credentials; do not encode internal IDs or personal data.
+- Apply expiry/rotation and replay protection.
+- Restrict staff to their own business.
+- Audit offer changes, purchase confirmations, points accrual/corrections, and admin actions.
+- Minimize personal data and define retention before public launch.
 
-### 7.2 Payment handling
+## 9. Testing
+Unit tests: offer status rules, QR generation/expiry, membership authorization, purchase-event validation, duplicate prevention, points accrual/correction.
 
-Payment method and timing are not yet selected. Do not make an external checkout provider or webhook integration a dependency of reservation creation. If online payment is later selected, isolate provider integration behind an adapter, verify provider events, process them idempotently, and define refund and reconciliation behaviour in a follow-up decision.
+Integration tests: repeated/concurrent QR confirmation, cross-business access denial, duplicate points prevention, offer filtering, ledger consistency. Billing webhook tests only after billing exists.
 
-### 7.3 Pickup completion
+## 10. Decisions still open
+Authentication; QR lifecycle and UX; offer quantity semantics; purchase-event corrections; points accrual formula; subscription tiers/prices/provider; promotion formats; hosting; privacy and retention.
 
-Pickup completion should be atomic:
+## 11. Implementation order
+1. Packaging, settings, database, migrations.
+2. Identity and business membership.
+3. Business profiles and Surprise Box offers.
+4. Public discovery.
+5. Personal QR and staff scanning.
+6. Purchase-event confirmation, audit, points ledger.
+7. Basic analytics.
+8. Subscription/promotion billing after commercial decisions.
+9. Deployment, monitoring, backups, recovery.
 
-1. Authenticate the business member.
-2. Verify that the member can manage the business associated with the reservation.
-3. Validate that the reservation is active and eligible for collection.
-4. Validate that the pickup token belongs to that reservation, is active, and has not been consumed.
-5. Mark the token as used and the reservation as collected in the same transaction.
+## 12. Architecture summary
 
-A token must not be accepted twice, including when two staff members scan it concurrently.
-
-## 8. Dependency direction
-
-Expected request flow:
-
-```text
-HTTP Router
-    ↓
-Application Service
-    ↓
-Domain Rules + Repository Interfaces
-    ↓
-SQLAlchemy / PostgreSQL
-```
-
-External integrations, if introduced, should be called through dedicated adapters. Payment-provider integration is optional and deferred until the payment method is selected.
-
-Routers should remain thin: parse and validate input, obtain the authenticated principal, call a service, and return a response schema. Business rules belong in services/domain logic, not in route handlers or frontend code.
-
-## 9. Configuration and secrets
-
-- Keep credentials and environment-specific values outside source control.
-- Commit an `.env.example` containing variable names and safe placeholders only.
-- Validate required settings at application startup.
-- Use separate database credentials for development, testing, and production.
-- Never expose payment-provider secrets, password hashes, access tokens, or pickup-token hashes in API responses or logs.
-- Rotate secrets if they are ever committed accidentally.
-
-Exact deployment secret management is hosting-dependent and remains undecided.
-
-## 10. Testing strategy
-
-### Unit tests
-
-- Offer publication and status rules.
-- Reservation quantity and price calculations.
-- Reservation and order state transitions.
-- Authorization policy decisions.
-- Pickup-token generation and validation rules.
-
-### Integration tests
-
-- Database transaction and stock allocation behaviour.
-- Concurrent reservations for the last available box.
-- Reservation expiry and stock release.
-- Payment webhook signature verification and duplicate event handling.
-- Failed, delayed, and out-of-order payment events.
-- One-time pickup-token consumption under concurrent requests.
-- Business-member isolation and customer ownership checks.
-
-### API tests
-
-- Request validation and response contracts.
-- Authentication and authorization status codes.
-- Pagination and filtering.
-- Stable error response format.
-
-Use a separate test database. Tests must not call a live payment provider; use a test mode or deterministic fake adapter.
-
-## 11. Deployment shape for the MVP
-
-Proposed initial deployment:
-
-```mermaid
-flowchart TB
-    Internet["Internet"]
-    Proxy["HTTPS Reverse Proxy / Platform Ingress"]
-    API["Plately FastAPI Container"]
-    DB[("Managed PostgreSQL or PostgreSQL Container")]
-
-    Internet --> Proxy
-    Proxy --> API
-    API <--> DB
-```
-
-For local development, Docker Compose can run the API and PostgreSQL. For production, prefer a managed PostgreSQL service where practical and deploy the API as one application instance initially.
-
-Backups, migrations, health checks, structured logs, monitoring, TLS, and restore testing are required before a public pilot. The specific hosting provider and topology are not selected here.
-
-## 12. Decisions still open
-
-1. Authentication strategy, account verification, and password recovery.
-2. Payment method and timing (at collection or online).
-3. Cancellation, no-show, and explicit stock-restoration policy.
-4. Refund and payout workflows, if online payment is selected.
-5. Hosting provider and production database arrangement.
-6. Email/SMS provider and notification scope.
-7. Whether geospatial search needs PostGIS in the first pilot or can start with simpler location filtering.
-8. Data retention, privacy, and operational access requirements for the initial market.
-
-## 13. Implementation sequence
-
-1. Establish project packaging, settings, and application entry point.
-2. Add PostgreSQL connection management and Alembic migrations.
-3. Implement identity and authorization foundations.
-4. Implement business profiles and memberships.
-5. Implement Surprise Box offers and discovery.
-6. Implement transactional reservations and stock protection.
-7. Add payment-provider adapter and verified webhook processing.
-8. Add pickup-token lifecycle and collection.
-9. Add reviews and minimal administration.
-10. Add deployment, monitoring, backup, and recovery procedures.
-
-## 14. Architecture decision summary
-
-| Decision | Current proposal | Status |
+| Decision | Proposal | Status |
 |---|---|---|
-| Application style | Modular monolith | Recommended |
-| API framework | FastAPI | Existing project choice |
-| Language baseline | Python 3.12 | Existing README baseline |
+| Application | Modular monolith | Recommended |
+| API | FastAPI | Existing choice |
+| Language | Python 3.12 | README baseline |
 | Database | PostgreSQL | Proposed |
 | ORM | SQLAlchemy 2.x | Proposed |
 | Migrations | Alembic | Proposed |
-| Validation | Pydantic v2 | Proposed |
-| Cache / broker | None initially | Deliberately deferred |
-| Microservices | Not for MVP | Deliberately deferred |
-| Deployment | One API application + PostgreSQL | Proposed |
-
-This architecture should evolve in response to real pilot requirements and measured bottlenecks, not hypothetical scale.
+| Cache/broker | None initially | Deferred |
+| Microservices | Not for MVP | Deferred |
