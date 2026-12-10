@@ -8,14 +8,14 @@
 
 This document proposes the first logical data model for the Plately MVP. It is a starting point for API and database design, not a finalized database schema.
 
-The model covers the minimum path from publishing a surplus-food offer to reservation, payment, pickup, and review.
+The model covers the minimum path from publishing a surplus-food offer to reservation, pickup, and review. Payment handling is not yet selected and is not a prerequisite for creating a reservation.
 
 Key modelling choices:
 
 - A `User` is an authenticated person. A person may act as a customer and may also be associated with one or more businesses; authorization must be based on explicit permissions, not only on a client-supplied role.
 - `BusinessMember` connects users to businesses and supports ownership or staff access without duplicating user accounts.
-- `Reservation` represents the customer's order for a quantity of one offer. The name can be revisited if the product vocabulary settles on `Order`.
-- `Payment` is separate from `Reservation` because payment processing and fulfilment have different lifecycles. The model allows multiple payment attempts for one reservation.
+- `Reservation` is the core transaction: it represents the customer's claim on a quantity of one offer. No separate `Order` entity is needed for the MVP.
+- A payment entity or provider-specific records should be introduced only if the selected payment method requires them.
 - `PickupToken` is separate so it can be uniquely identified, expired or consumed without exposing internal reservation identifiers.
 - A review belongs to a completed reservation and is authored by the customer who made it.
 
@@ -28,7 +28,6 @@ erDiagram
     BUSINESS ||--o{ OFFER : publishes
     USER ||--o{ RESERVATION : places
     OFFER ||--o{ RESERVATION : receives
-    RESERVATION ||--o{ PAYMENT : has_attempts
     RESERVATION ||--o| PICKUP_TOKEN : receives
     RESERVATION ||--o| REVIEW : may_receive
 
@@ -92,20 +91,7 @@ erDiagram
         string currency
         string reservation_status
         datetime created_at
-        datetime expires_at
         datetime collected_at
-    }
-
-    PAYMENT {
-        uuid id PK
-        uuid reservation_id FK
-        string provider
-        string provider_payment_id
-        decimal amount
-        string currency
-        string payment_status
-        datetime created_at
-        datetime confirmed_at
     }
 
     PICKUP_TOKEN {
@@ -138,7 +124,6 @@ erDiagram
 | `BusinessMember` | Access relationship between a user and a business. |
 | `Offer` | A published Surprise Box offer, its price per box, available box count, general contents description, and pickup window. |
 | `Reservation` | Customer's selected quantity and the commercial snapshot at reservation time. |
-| `Payment` | Payment attempt and verified provider outcome. |
 | `PickupToken` | One-time credential used by a business to validate collection. |
 | `Review` | Customer feedback associated with a fulfilled reservation. |
 
@@ -151,8 +136,8 @@ These rules should be enforced by the backend and, where possible, database cons
 3. Reservation quantity must be greater than zero.
 4. The total amount must be calculated server-side from the reserved quantity and the price snapshot.
 5. The price and currency used for a reservation must remain stable even if the offer is edited later.
-6. Stock allocation must be atomic so concurrent reservations cannot oversell an offer.
-7. A payment is successful only after verified confirmation from the payment provider.
+6. A successful reservation immediately deducts its quantity from offer availability; this update must be atomic so concurrent reservations cannot oversell an offer.
+7. A reservation does not expire automatically and is not tied to a temporary payment hold.
 8. A pickup token must be unique, linked to one reservation, and accepted no more than once.
 9. A reservation can be marked collected only after the business is authorized to manage the associated offer and the token is valid.
 10. A review can be created only by the customer who placed the reservation, and only after successful collection.
@@ -160,7 +145,7 @@ These rules should be enforced by the backend and, where possible, database cons
 
 ## 5. Proposed status fields
 
-The exact enum values and transition rules must be aligned with the order lifecycle document before implementation.
+The exact enum values and transition rules must be aligned with the reservation lifecycle before implementation.
 
 | Entity | Illustrative statuses |
 |---|---|
@@ -168,8 +153,7 @@ The exact enum values and transition rules must be aligned with the order lifecy
 | `Business` | `pending_review`, `active`, `suspended`, `disabled` |
 | `BusinessMember` | `invited`, `active`, `revoked` |
 | `Offer` | `draft`, `published`, `paused`, `sold_out`, `expired`, `deactivated` |
-| `Reservation` | `pending_payment`, `paid`, `payment_failed`, `expired`, `collected`, `cancelled`, `fulfilment_issue` |
-| `Payment` | `pending`, `succeeded`, `failed`, `cancelled`, `refunded` |
+| `Reservation` | `reserved`, `collected`, `cancelled`, `fulfilment_issue` |
 | `PickupToken` | `active`, `used`, `expired`, `revoked` |
 | `Review` | `visible`, `hidden`, `flagged` |
 
