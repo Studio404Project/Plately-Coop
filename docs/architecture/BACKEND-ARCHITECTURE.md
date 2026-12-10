@@ -218,17 +218,7 @@ Domain Rules + Repository Interfaces
 SQLAlchemy / PostgreSQL
 ```
 
-External integrations are called through dedicated adapters:
-
-```text
-Payment Service
-    ↓
-Payment Provider Interface
-    ↓
-Provider-specific Adapter
-    ↓
-External Payment API
-```
+External integrations, if introduced, should be called through dedicated adapters. Payment-provider integration is optional and deferred until the payment method is selected.
 
 Routers should remain thin: parse and validate input, obtain the authenticated principal, call a service, and return a response schema. Business rules belong in services/domain logic, not in route handlers or frontend code.
 
@@ -282,12 +272,10 @@ flowchart TB
     Proxy["HTTPS Reverse Proxy / Platform Ingress"]
     API["Plately FastAPI Container"]
     DB[("Managed PostgreSQL or PostgreSQL Container")]
-    Payment["External Payment Provider"]
 
     Internet --> Proxy
     Proxy --> API
     API <--> DB
-    API <--> Payment
 ```
 
 For local development, Docker Compose can run the API and PostgreSQL. For production, prefer a managed PostgreSQL service where practical and deploy the API as one application instance initially.
