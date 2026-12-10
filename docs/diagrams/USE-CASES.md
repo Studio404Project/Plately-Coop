@@ -14,7 +14,6 @@ flowchart LR
     Customer([Customer])
     Business([Business Partner])
     Admin([Administrator])
-    PaymentProvider([Payment Provider])
 
     subgraph Plately["Plately Platform"]
         direction TB
@@ -24,8 +23,7 @@ flowchart LR
             UC2([Browse nearby offers])
             UC3([View offer details])
             UC4([Reserve offer quantity])
-            UC5([Pay for reservation])
-            UC6([View order and pickup code])
+            UC5([View reservation and pickup code])
             UC7([Present pickup code])
             UC8([Review completed order])
         end
@@ -51,7 +49,6 @@ flowchart LR
     Customer --- UC2
     Customer --- UC3
     Customer --- UC4
-    Customer --- UC5
     Customer --- UC6
     Customer --- UC7
     Customer --- UC8
@@ -68,7 +65,6 @@ flowchart LR
     Admin --- UA3
     Admin --- UA4
 
-    PaymentProvider --- UC5
 ```
 
 ## 2. Main customer purchase scenario
@@ -80,28 +76,20 @@ sequenceDiagram
     actor Customer
     participant App as Plately
     participant Business as Business Partner
-    participant Payment as Payment Provider
-
+    
     Business->>App: Publish surplus offer
     Customer->>App: Browse nearby offers
     App-->>Customer: Display available offers
     Customer->>App: Open offer details
     Customer->>App: Select quantity and reserve
-    App->>Payment: Initiate payment
-    Payment-->>App: Confirm payment result
-
-    alt Payment successful
-        App-->>Customer: Confirm order and issue pickup token
-        Customer->>Business: Present pickup token
-        Business->>App: Verify token
-        App-->>Business: Confirm valid token
-        Business->>App: Mark order as collected
-        App-->>Customer: Show completed order
-        Customer->>App: Submit review
-    else Payment failed
-        App-->>Customer: Show payment failure
-        Note over App,Customer: Reservation and stock-release behaviour must be defined
-    end
+    App->>App: Atomically deduct reserved quantity from availability
+    App-->>Customer: Confirm reservation and issue pickup token
+    Customer->>Business: Present pickup token
+    Business->>App: Verify reservation
+    App-->>Business: Confirm valid reservation
+    Business->>App: Mark reservation as collected
+    App-->>Customer: Show completed reservation
+    Customer->>App: Submit review
 ```
 
 ## 3. Order lifecycle
@@ -110,17 +98,12 @@ This is a proposed high-level state model for the MVP. It distinguishes payment 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PendingPayment: Reservation created
-    PendingPayment --> Paid: Payment confirmed
-    PendingPayment --> PaymentFailed: Payment rejected
-    PendingPayment --> Expired: Payment window elapsed
+    [*] --> Reserved: Reservation created; stock claimed
+    Reserved --> Collected: Pickup verified and boxes handed over
+    Reserved --> Cancelled: Cancellation accepted
+    Reserved --> FulfilmentIssue: Business cannot fulfil reservation
 
-    Paid --> Collected: Pickup token verified and order handed over
-    Paid --> Cancelled: Cancellation accepted
-    Paid --> FulfilmentIssue: Business cannot fulfil order
-
-    PaymentFailed --> [*]
-    Expired --> [*]
+    Cancelled --> [*]
     Collected --> [*]
     Cancelled --> [*]
     FulfilmentIssue --> [*]
@@ -128,11 +111,10 @@ stateDiagram-v2
 
 **Open lifecycle decisions:**
 
-- Whether a reservation is held temporarily before payment.
-- When an unpaid reservation expires and stock is released.
-- Which party can initiate cancellation after payment.
-- How refunds are represented and confirmed.
+- Which party can initiate cancellation and under what conditions.
+- Whether and when a cancelled reservation's quantity returns to availability.
 - How no-shows, late arrivals, and fulfilment disputes are handled.
+- Whether payment is made at collection or online.
 
 These states are a starting point for discussion, not a finalized backend contract.
 
