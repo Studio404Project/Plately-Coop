@@ -9,7 +9,7 @@
 
 Plately is a platform that helps restaurants and other food businesses sell edible surplus food at a reduced price instead of discarding it.
 
-Customers discover nearby offers, reserve and pay for them, then collect their orders directly from the business during a defined pickup window.
+Customers discover nearby offers, reserve available Surprise Boxes in the app, then collect their reservations directly from the business during a defined pickup window.
 
 Plately is not a food-delivery service, courier fleet, table-booking platform, or full restaurant ordering marketplace. The initial product focuses on connecting surplus food supply with nearby customers and making reservation, payment, and pickup reliable.
 
@@ -26,7 +26,7 @@ Plately is not a food-delivery service, courier fleet, table-booking platform, o
 
 - Find discounted food nearby.
 - See the essential conditions before committing: price, number of boxes, a general description and relevant allergen information, and pickup time.
-- Reserve and pay through one flow.
+- Reserve available boxes through the app.
 - Collect the order directly from the business.
 
 ### Core product hypothesis
@@ -83,7 +83,7 @@ The exact scope of administration can remain small during the pilot.
 8. The business verifies the token and marks the order as collected.
 9. The customer can leave feedback after successful fulfilment.
 
-The reservation and payment sequence, including temporary stock locking and payment failure handling, must be specified before implementation.
+Reservation creation immediately claims the selected quantity. There is no temporary stock hold, payment countdown, or automatic expiry. Cancellation and no-show handling must be specified before implementation.
 
 ## 5. MVP feature scope
 
@@ -95,8 +95,7 @@ The initial MVP should contain only the capabilities required to complete the co
 - Discovery of nearby available offers.
 - Offer details, including price, quantity, and pickup window.
 - Reservation of available quantity.
-- Online payment through a payment provider.
-- Order confirmation and pickup code/QR token.
+- Reservation confirmation and pickup code/QR token.
 - Order status and basic order history.
 - Review or rating after a completed order.
 
@@ -144,10 +143,11 @@ These decisions affect the product, business model, and technical design. They s
 
 ### Availability and reservations
 
-- When is stock considered unavailable to other customers?
-- Is stock locked when a customer starts checkout, when a reservation is created, or only after payment?
-- If payment is not completed, when does the reservation expire and stock become available again?
+- A successful reservation immediately makes the selected quantity unavailable to other customers.
+- There is no temporary stock hold, payment countdown, or automatic reservation expiry.
 - Can a customer reserve more than one unit of the same offer?
+- Under what conditions can a reservation be cancelled and its quantity returned to availability?
+- What is the operational process for no-shows?
 
 ### Pickup and fulfilment
 
@@ -158,11 +158,12 @@ These decisions affect the product, business model, and technical design. They s
 
 ### Payments and commercial terms
 
-- Which payment provider and payment methods are suitable for the pilot market?
+- Is payment made at the business during collection or in the app?
+- Which payment methods are suitable for the pilot market?
 - Who pays the platform commission: the business, the customer, or both?
 - How is commission calculated, and how are payment-provider fees handled?
 - How and when are funds transferred to business partners?
-- What are the refund rules for cancellations, failed fulfilment, and other exceptional cases?
+- If online payment is introduced, what are the refund rules for cancellations, failed fulfilment, and other exceptional cases?
 
 No commission rate, offer price, partner fee, or payout schedule is fixed by this document. These require market validation and unit-economics analysis.
 
@@ -184,7 +185,6 @@ No commission rate, offer price, partner fee, or payout schedule is fixed by thi
 The MVP must protect the core transaction even if its interface is simple.
 
 - Prevent two customers from purchasing the same remaining unit.
-- Do not treat a payment as successful based only on a client-side message; rely on verified payment-provider confirmation.
 - Ensure each pickup token is unique, tied to the correct order, and usable only once.
 - Restrict business users to their own offers and orders.
 - Keep order and payment states consistent and auditable.
@@ -226,12 +226,11 @@ The following decisions should be resolved before the MVP implementation is cons
 
 1. Initial pilot city and business categories.
 2. Required Surprise Box description, ingredients, allergen and dietary information.
-3. Reservation lifecycle and stock-locking rules.
-4. Payment provider, refund flow, and payout model.
-5. Cancellation, late pickup, no-show, and failed-fulfilment policies.
-6. Partner onboarding and pickup verification process.
-7. Commission model and basic unit economics.
-8. Minimum administration and customer-support workflow.
+3. Cancellation, no-show, late pickup, and failed-fulfilment policies.
+4. Payment method and any required refund/payout flow.
+5. Partner onboarding and pickup verification process.
+6. Commission model and basic unit economics.
+7. Minimum administration and customer-support workflow.
 
 ## 11. Suggested implementation order
 
