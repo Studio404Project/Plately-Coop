@@ -69,6 +69,9 @@ erDiagram
         uuid business_id FK
         string title
         string description
+        string contents_disclaimer
+        string allergen_information
+        string dietary_information
         decimal price
         string currency
         int available_quantity
@@ -133,7 +136,7 @@ erDiagram
 | `User` | Authentication and basic customer identity. |
 | `Business` | Public business profile and location used for offer discovery. |
 | `BusinessMember` | Access relationship between a user and a business. |
-| `Offer` | A published surplus-food offer, its price, quantity, and pickup window. |
+| `Offer` | A published Surprise Box offer, its price per box, available box count, general contents description, and pickup window. |
 | `Reservation` | Customer's selected quantity and the commercial snapshot at reservation time. |
 | `Payment` | Payment attempt and verified provider outcome. |
 | `PickupToken` | One-time credential used by a business to validate collection. |
@@ -176,8 +179,8 @@ These are proposed labels, not approved business rules. In particular, refund ha
 
 The MVP Scope intentionally leaves several product rules unresolved. They affect the final schema:
 
-- **Offer contents:** whether an offer represents a Surprise Box, specified products, or both. If an offer contains multiple individually described items, an `OfferItem` entity may be needed.
-- **Ingredients and allergens:** whether these are free text, structured attributes, or both.
+- **Surprise Box details:** the initial format is decided: each offer sells a number of Surprise Boxes, not individually selectable menu items. The exact combination may vary. The required level of detail for contents, ingredients, allergens, and dietary information remains open.
+- **Offer structure:** the current model keeps the box description on `Offer`; an `OfferItem` entity is not part of the initial MVP unless research shows that customers need item-level contents.
 - **Stock reservation:** whether available quantity is reduced at reservation creation, payment initiation, or payment confirmation; how expired or failed reservations release stock.
 - **Multiple units:** whether one reservation may contain several units of the same offer. This draft assumes yes through `quantity`.
 - **Payment retries:** whether multiple payment attempts are allowed and how duplicate provider callbacks are handled.
@@ -188,7 +191,7 @@ The MVP Scope intentionally leaves several product rules unresolved. They affect
 
 ## 7. Suggested next technical steps
 
-1. Confirm the unresolved product rules that change the data model.
+1. Confirm the remaining unresolved product rules that change the data model.
 2. Decide whether `Reservation` should be named `Order` in the domain and API.
 3. Select the database and map these logical entities to concrete tables, indexes, constraints, and migrations.
 4. Define API contracts for offer publication, reservation, payment confirmation, pickup verification, and review submission.
