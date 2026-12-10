@@ -1,60 +1,54 @@
 # ADR 0003: Reservation and Surprise Box Stock Allocation
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-10
 - **Decision owners:** Plately project team
 
 ## Context
 
-An offer represents a quantity of Surprise Boxes available for a defined pickup window. Customers reserve a quantity of boxes; they do not select individual dishes.
+Plately offers edible surplus in limited quantities. A business publishes the number of available Surprise Boxes, and a customer reserves a quantity through the app before visiting the business to collect them.
 
-The platform must prevent overselling when multiple customers try to reserve the last available boxes. At the same time, unpaid checkout sessions must not lock stock indefinitely.
+A reservation is the actual claim on the selected boxes, not a temporary checkout hold. The product is not designed around a shopping cart or a timed payment window. Customers are expected to act quickly while stock is available.
 
-The exact commercial policy (hold duration, cancellation rights, late pickup, and no-show handling) remains a product decision and requires validation.
+## Decision
 
-## Options considered
+When a reservation is successfully created, its quantity is immediately deducted from the offer's available quantity and becomes unavailable to other customers.
 
-1. **Hold stock when a reservation is created**, then release it if payment is not completed before a deadline.
-2. Hold stock only when payment initiation begins.
-3. Decrement stock only after confirmed payment.
+- There is **no temporary stock hold** before reservation.
+- There is **no payment countdown or automatic reservation expiry**.
+- There is **no automatic release of reserved boxes simply because time passed**.
+- The reservation remains active until it is collected or explicitly cancelled/otherwise resolved under a policy defined by the product.
+- The reservation operation must be atomic. Concurrent requests must not reserve more boxes than are available.
+- If the requested quantity is no longer available, the reservation is rejected and the customer is shown the current availability.
 
-## Recommendation
+The database can implement this with a conditional atomic update or a transaction with row-level locking. The implementation must guarantee that two customers cannot claim the same remaining box.
 
-Use a **temporary stock hold at reservation creation** as the initial technical proposal:
+## Product rules still to define
 
-1. In one database transaction, validate that the offer is purchasable and has enough available boxes.
-2. Atomically allocate the requested quantity and create a `pending_payment` reservation.
-3. Give the reservation a configurable payment deadline.
-4. On verified successful payment, transition the reservation to `paid`; the allocated stock remains consumed.
-5. On payment failure, cancellation, or expiry, release the allocation exactly once, subject to the final cancellation policy.
-6. Ensure a late payment event cannot silently revive an expired reservation or create a paid order without available fulfilment capacity. Such cases require an explicit exception/refund workflow.
+The technical decision above does not settle every operational exception:
 
-Use a row lock or conditional atomic update so concurrent requests cannot allocate the same stock.
+- Can a customer cancel a reservation, and until what point?
+- What happens if a customer never arrives?
+- Can a business cancel a reservation if it cannot provide the box?
+- Can reserved boxes be manually returned to availability by an authorized business member or administrator?
+- How is payment handled at collection, if applicable?
 
-## Product decisions still required
-
-This ADR does **not** set the payment deadline or final customer policy. The team must decide:
-
-- How long an unpaid reservation may hold stock.
-- Whether the hold starts immediately on reservation creation or at a defined checkout step.
-- Whether customers can cancel after payment and under what conditions.
-- What happens when payment confirmation arrives after expiry.
-- What happens for late pickup, no-show, or business-side fulfilment failure.
+These are explicit cancellation and fulfilment policies, not automatic timeout behaviour.
 
 ## Consequences
 
 ### Positive
 
-- Customers receive a short, predictable opportunity to complete checkout.
-- Stock cannot be sold twice through concurrent reservations.
-- The policy is implementable with a database transaction and scheduled expiry processing.
+- The behaviour is simple and matches the surplus-reservation concept.
+- Customers do not need to race against a checkout timer after claiming stock.
+- The same stock-allocation rule applies regardless of the eventual payment method.
 
 ### Negative
 
-- Abandoned checkouts temporarily hide stock from other customers.
-- Expiry processing and late payment handling add complexity.
-- The hold duration affects conversion and stock availability and must be validated in the pilot.
+- No-shows can leave boxes unavailable even when the customer does not collect them.
+- Cancellation and operational recovery need clear rules and appropriate business/admin controls.
+- Stock allocation must still be concurrency-safe.
 
 ## Revisit when
 
-Use pilot data on checkout completion time, abandoned reservations, and demand for the last available boxes to tune or replace the policy.
+Revisit only if pilot evidence shows that no-shows or abandoned reservations materially harm availability and a different explicit product policy is needed.
