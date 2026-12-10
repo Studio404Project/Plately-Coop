@@ -77,11 +77,10 @@ The exact scope of administration can remain small during the pilot.
 2. The offer becomes visible to customers in the relevant area.
 3. A customer opens the offer and checks its description, price, quantity, and pickup window.
 4. The customer selects a quantity and makes a reservation.
-5. The customer completes payment.
-6. Plately confirms the order and issues a unique pickup code or QR token.
-7. The customer visits the business during the pickup window.
-8. The business verifies the token and marks the order as collected.
-9. The customer can leave feedback after successful fulfilment.
+5. Plately immediately deducts the reserved quantity from the offer's available stock and confirms the reservation.
+6. The customer visits the business during the pickup window.
+7. The business verifies the reservation (for example, using a pickup code or QR token) and marks it as collected.
+8. The customer can leave feedback after successful fulfilment.
 
 Reservation creation immediately claims the selected quantity. There is no temporary stock hold, payment countdown, or automatic expiry. Cancellation and no-show handling must be specified before implementation.
 
