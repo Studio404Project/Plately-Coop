@@ -17,9 +17,9 @@ These records support the MVP design; they do not imply that the proposed choice
 |---|---|---|---|
 | [0001](0001-modular-monolith.md) | Application architecture | Proposed | Start with a modular monolith rather than microservices. |
 | [0002](0002-database-and-persistence.md) | Database and persistence | Proposed | PostgreSQL with SQLAlchemy and Alembic. |
-| [0003](0003-reservation-stock-allocation.md) | Reservation and stock allocation | Proposed | Temporarily hold stock when a reservation is created; release it on expiry or failure. |
-| [0004](0004-reservation-vs-order.md) | Reservation vs. order terminology | Proposed | Keep `Reservation` as the initial backend aggregate; use customer-facing wording consistently. |
-| [0005](0005-payment-webhooks.md) | Payment confirmation | Proposed | Treat verified provider events as authoritative and process them idempotently. |
+| [0003](0003-reservation-stock-allocation.md) | Reservation and stock allocation | Accepted | A successful reservation immediately claims stock; no temporary hold or automatic expiry. |
+| [0004](0004-reservation-vs-order.md) | Reservation as the core transaction | Accepted | Use one `Reservation` entity; no separate `Order` entity in the MVP. |
+| [0005](0005-payment-webhooks.md) | Payment handling | Proposed | Payment method is undecided; provider/webhook integration is not a prerequisite for reservations. |
 
 ## How to add an ADR
 
