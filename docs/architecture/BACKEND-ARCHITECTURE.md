@@ -12,15 +12,14 @@ The backend must support the complete MVP transaction:
 
 1. A business publishes a Surprise Box offer.
 2. A customer discovers available offers.
-3. The customer reserves one or more boxes.
-4. The customer pays through an external payment provider.
-5. The customer receives a pickup credential.
-6. The business verifies the credential and confirms handover.
+3. The customer reserves one or more boxes; the quantity is immediately removed from availability.
+4. The customer receives a reservation confirmation and pickup credential.
+5. The customer visits the business.
+6. The business verifies the reservation and confirms handover.
 
 The architecture should prioritize:
 
 - Correct stock allocation under concurrent reservations.
-- Reliable payment confirmation and idempotent event processing.
 - Clear authorization boundaries between customers, businesses, and administrators.
 - A small codebase that is easy to test and operate.
 - The ability to add features without prematurely splitting the application into services.
@@ -73,7 +72,6 @@ flowchart TB
     end
 
     DB[("PostgreSQL")]
-    Provider["External Payment Provider"]
 
     Client --> API
     Admin --> API
@@ -95,7 +93,6 @@ flowchart TB
     Reviews --> DB
     AdminOps --> DB
 
-    Payments <--> Provider
 ```
 
 The diagram is logical: modules are Python packages inside one deployable application, not separate network services.
@@ -164,8 +161,8 @@ Do not create empty files for every possible future feature at once. Add modules
 | Identity | Users, authentication, sessions, account status | Business-specific permissions without membership context |
 | Businesses | Business profiles, memberships, onboarding status | Offer stock or payment processing |
 | Offers | Surprise Box descriptions, prices, pickup windows, publication status | Reservation payment state |
-| Reservations | Customer reservation, quantity allocation, expiry, order lifecycle | Provider-specific payment implementation |
-| Payments | Payment attempts, provider integration, webhook verification, payment state | Directly changing stock without reservation rules |
+| Reservations | Customer reservation, immediate quantity allocation, reservation lifecycle | Payment-provider implementation |
+| Payments | Deferred until payment method is selected; optional future integration | Stock allocation and reservation lifecycle |
 | Fulfilment | Pickup tokens, token validation, collection confirmation | Payment-provider secrets or checkout |
 | Reviews | Reviews and moderation state | Creating or completing reservations |
 | Administration | Moderation and support operations | Bypassing domain validation and audit rules |
@@ -189,21 +186,11 @@ The service should:
 
 If any check fails, roll back the transaction. Concurrent requests must not reserve more boxes than are available.
 
-The exact moment stock is allocated (reservation creation versus another checkout milestone), unpaid reservation expiry, and stock release policy remain product decisions. PostgreSQL row-level locking or a conditional atomic update are implementation options; choose and test one approach.
+A successful reservation immediately deducts the requested quantity from offer availability. There is no temporary hold, payment countdown, or automatic expiry. PostgreSQL row-level locking or a conditional atomic update must prevent concurrent reservations from overselling. Cancellation and no-show policies determine any explicit stock restoration.
 
-### 7.2 Payment confirmation
+### 7.2 Payment handling
 
-The payment module should:
-
-1. Create a payment attempt for an eligible reservation.
-2. Initiate checkout with the selected provider.
-3. Receive the provider webhook.
-4. Verify its signature and authenticity.
-5. Deduplicate provider event IDs or otherwise process events idempotently.
-6. Update payment and reservation states in a transaction.
-7. Ensure a late, duplicate, or out-of-order event cannot incorrectly revive an expired or cancelled reservation.
-
-The client redirect is not proof of payment. Only a verified provider event or an explicitly verified provider API result can establish success.
+Payment method and timing are not yet selected. Do not make an external checkout provider or webhook integration a dependency of reservation creation. If online payment is later selected, isolate provider integration behind an adapter, verify provider events, process them idempotently, and define refund and reconciliation behaviour in a follow-up decision.
 
 ### 7.3 Pickup completion
 
@@ -211,7 +198,7 @@ Pickup completion should be atomic:
 
 1. Authenticate the business member.
 2. Verify that the member can manage the business associated with the reservation.
-3. Validate that the reservation is paid and eligible for collection.
+3. Validate that the reservation is active and eligible for collection.
 4. Validate that the pickup token belongs to that reservation, is active, and has not been consumed.
 5. Mark the token as used and the reservation as collected in the same transaction.
 
@@ -310,9 +297,9 @@ Backups, migrations, health checks, structured logs, monitoring, TLS, and restor
 ## 12. Decisions still open
 
 1. Authentication strategy, account verification, and password recovery.
-2. Payment provider and webhook contract.
-3. Reservation stock-lock timing and unpaid expiry policy.
-4. Refund and payout workflows.
+2. Payment method and timing (at collection or online).
+3. Cancellation, no-show, and explicit stock-restoration policy.
+4. Refund and payout workflows, if online payment is selected.
 5. Hosting provider and production database arrangement.
 6. Email/SMS provider and notification scope.
 7. Whether geospatial search needs PostGIS in the first pilot or can start with simpler location filtering.
