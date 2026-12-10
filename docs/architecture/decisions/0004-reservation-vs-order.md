@@ -1,45 +1,47 @@
-# ADR 0004: Reservation vs. Order as the Core Transaction
+# ADR 0004: Reservation as the Core Transaction
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-10
 - **Decision owners:** Plately project team
 
 ## Context
 
-Current MVP documentation uses both customer-facing language such as "order" and the backend/API term `Reservation`. The ER model currently treats `Reservation` as the record connecting a customer, one Surprise Box offer, quantity, price snapshot, payment, and fulfilment lifecycle.
+Plately is a surplus-food reservation platform. A customer chooses an available Surprise Box offer and quantity in the app, then visits the business to collect the reservation.
 
-Introducing separate Reservation and Order entities too early could duplicate state and make the initial flow harder to reason about.
+This is not a conventional online shop flow that creates a temporary cart, completes checkout, and then converts a reservation into an order. The reservation itself is the central transaction.
 
-## Options considered
+## Decision
 
-1. **One aggregate named `Reservation`:** it represents the customer's commitment to purchase a quantity and progresses through payment and fulfilment.
-2. **Separate `Reservation` and `Order` entities:** reservation temporarily holds stock; a distinct order is created after payment.
-3. **One aggregate named `Order`:** use order terminology throughout the backend and API.
+Use one backend aggregate named **`Reservation`**. Do not introduce a separate `Order` entity for the MVP.
 
-## Recommendation
+A reservation records:
 
-For the initial MVP, keep one backend aggregate named **`Reservation`**:
+- The customer who made it.
+- The Surprise Box offer.
+- The quantity reserved.
+- A snapshot of the relevant offer price and currency, where applicable.
+- Its lifecycle status and timestamps.
+- Collection confirmation and any relevant fulfilment outcome.
 
-- It records the customer, offer, quantity, price/currency snapshot, and lifecycle state.
-- It can progress through pending payment, paid, collected, expired, or cancelled states as the final state machine defines.
-- Payment attempts remain separate records because payment processing has its own lifecycle.
-- Pickup credentials remain separate records because they have their own security and consumption rules.
+The reservation immediately claims the selected stock when created. Payment is not a prerequisite for stock allocation in the core flow; the payment method and timing remain a separate product decision.
 
-Customer-facing screens may use the familiar word **Order** where it improves clarity, but API and database terminology should remain consistent. Avoid creating a second `Order` table that duplicates the same transaction.
+Use `Reservation` consistently in the backend, database, and API. Customer-facing interface wording may say "бронювання" / "reservation"; do not create an additional order record merely to use the word "order".
+
+Pickup verification data may remain a separate entity or credential if needed for secure collection.
 
 ## Consequences
 
 ### Positive
 
-- One source of truth for the purchase lifecycle.
-- Simpler initial schema and API.
-- Payment attempts and pickup credentials remain independently modelled.
+- One clear source of truth for the customer's claim on surplus stock.
+- No duplicated reservation/order lifecycle.
+- The data model matches the actual customer journey.
 
 ### Negative
 
-- The word "reservation" may sound like a temporary hold rather than a paid purchase.
-- If the product later needs carts, multi-offer checkout, split fulfilment, or a distinct post-payment order lifecycle, the model may need to evolve.
+- The reservation lifecycle must account for cancellation, no-show, business-side cancellation, and collection.
+- Payment details may need to be attached later if the chosen payment method requires recording them.
 
 ## Revisit when
 
-Reconsider if research or implementation reveals genuinely distinct reservation and order lifecycles, rather than merely different names for the same transaction.
+Reconsider only if the product later introduces genuinely separate concepts, such as multi-business checkout, carts containing multiple offers, or a distinct fulfilment order lifecycle.
