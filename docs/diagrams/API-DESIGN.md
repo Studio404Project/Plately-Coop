@@ -31,7 +31,7 @@ Authentication provider and token format are not selected yet. The draft assumes
 | Role / relationship | Access |
 |---|---|
 | Anonymous visitor | Browse published offers and view public business/offer details, if public browsing is enabled. |
-| Customer | Manage own profile, reservations, payments, pickup token, and eligible reviews. |
+| Customer | Manage own profile, reservations, pickup token, and eligible reviews. |
 | Business member | Manage only businesses to which the user has an active membership, subject to membership permissions. |
 | Administrator | Access moderation and support endpoints. |
 
@@ -132,21 +132,19 @@ Proposed reservation request:
 }
 ```
 
-The server must calculate the total using the current offer price, validate availability, and create the reservation atomically. The response should include the reservation ID, quantity, unit-price snapshot, total, currency, status, and any payment deadline.
+The server must validate availability and create the reservation atomically. On success, the reserved quantity is immediately deducted from the offer's available stock. The response should include the reservation ID, quantity, relevant price snapshot, currency, and reservation status. There is no payment deadline or automatic expiry.
 
-**Important unresolved rule:** the exact stock-lock timing and unpaid reservation expiry are not finalized. The implementation must choose one consistent policy and protect it with database transactions/locking so concurrent requests cannot oversell the offer.
+**Stock rule:** reservation creation immediately claims the selected quantity. There is no temporary hold or automatic expiry. Cancellation and no-show handling must follow explicit product rules. The implementation must use database transactions/locking so concurrent requests cannot oversell the offer.
 
 ### Payments
 
 | Method | Endpoint | Purpose | Access |
 |---|---|---|---|
-| POST | `/reservations/{reservation_id}/payment-session` | Create or retrieve a payment session | Reservation owner |
-| GET | `/reservations/{reservation_id}/payments` | View payment attempts for own reservation | Reservation owner |
-| POST | `/payments/webhooks/{provider}` | Receive provider payment events | Payment provider |
+| — | — | Payment endpoints are deferred until the payment method is selected. | — |
 
 The payment-session endpoint returns only the information the client needs to continue checkout, such as a provider checkout URL or client secret. The backend must verify provider webhook signatures and process duplicate events idempotently.
 
-A client redirect or client-side success message must never be treated as proof of payment. The reservation becomes paid only after trusted provider confirmation.
+Payment provider integration is not part of the reservation flow until the payment method is selected. If online payment is later introduced, a client redirect or client-side success message must never be treated as proof of payment.
 
 Provider selection, supported methods, refund operations, and payout flows remain open. A separate refund resource may be added when those workflows are specified.
 
@@ -225,7 +223,7 @@ These are illustrative contracts, not live API responses.
 }
 ```
 
-The payment deadline field is conditional on the final reservation policy. The example timestamp and amounts are illustrative only.
+The example values are illustrative only; no payment deadline is part of the reservation model.
 
 ## 5. Error handling
 
