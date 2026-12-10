@@ -157,7 +157,7 @@ The exact enum values and transition rules must be aligned with the reservation 
 | `PickupToken` | `active`, `used`, `expired`, `revoked` |
 | `Review` | `visible`, `hidden`, `flagged` |
 
-These are proposed labels, not approved business rules. In particular, refund handling may require additional payment states or a separate refund entity once the payment provider and refund workflow are selected.
+These are illustrative labels. Cancellation and fulfilment-issue transitions still need product rules. Payment-related entities are intentionally omitted until the payment method is selected.
 
 ## 6. Decisions still open
 
@@ -165,10 +165,8 @@ The MVP Scope intentionally leaves several product rules unresolved. They affect
 
 - **Surprise Box details:** the initial format is decided: each offer sells a number of Surprise Boxes, not individually selectable menu items. The exact combination may vary. The required level of detail for contents, ingredients, allergens, and dietary information remains open.
 - **Offer structure:** the current model keeps the box description on `Offer`; an `OfferItem` entity is not part of the initial MVP unless research shows that customers need item-level contents.
-- **Stock reservation:** whether available quantity is reduced at reservation creation, payment initiation, or payment confirmation; how expired or failed reservations release stock.
+- **Stock allocation:** confirmed rule — reservation creation immediately deducts the requested quantity. Cancellation and no-show recovery rules remain open.
 - **Multiple units:** whether one reservation may contain several units of the same offer. This draft assumes yes through `quantity`.
-- **Payment retries:** whether multiple payment attempts are allowed and how duplicate provider callbacks are handled.
-- **Refunds:** whether a separate `Refund` entity is needed to track partial refunds, provider references, and refund status.
 - **Pickup token:** whether the token is a QR payload, short code, or both; its expiry and regeneration rules.
 - **Business access:** whether one user can manage multiple businesses and whether each business can have multiple staff members. This draft supports both.
 - **Reviews:** whether only a rating is required or whether written comments and moderation are part of the pilot.
@@ -176,7 +174,7 @@ The MVP Scope intentionally leaves several product rules unresolved. They affect
 ## 7. Suggested next technical steps
 
 1. Confirm the remaining unresolved product rules that change the data model.
-2. Decide whether `Reservation` should be named `Order` in the domain and API.
+2. Keep `Reservation` as the single core transaction; a separate `Order` entity is not part of the MVP.
 3. Select the database and map these logical entities to concrete tables, indexes, constraints, and migrations.
 4. Define API contracts for offer publication, reservation, payment confirmation, pickup verification, and review submission.
 5. Specify transaction boundaries for stock allocation and one-time pickup-token consumption.
