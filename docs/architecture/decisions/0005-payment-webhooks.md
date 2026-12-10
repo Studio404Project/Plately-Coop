@@ -1,4 +1,4 @@
-# ADR 0005: Payment Confirmation and Webhook Processing
+# ADR 0005: Payment Handling
 
 - **Status:** Proposed
 - **Date:** 2026-12-10
@@ -6,44 +6,39 @@
 
 ## Context
 
-A customer may be redirected back from an external checkout page before the backend has received authoritative payment confirmation. Providers may retry webhook delivery, deliver events more than once, or deliver events out of order.
+The core Plately flow is: a business publishes available Surprise Boxes, a customer reserves a quantity in the app, and the customer visits the business to collect the reservation.
 
-The platform must not mark an unpaid reservation as paid based only on client-side state, and must not process the same provider event twice.
+The reservation itself immediately claims the stock. It is not waiting for an online payment to complete, and no payment countdown or temporary stock hold is part of the core flow.
 
-## Options considered
+The payment method and timing have not yet been selected.
 
-1. Treat the client redirect or frontend callback as payment success.
-2. Treat verified provider webhooks as authoritative and process them idempotently.
-3. Poll the provider API as the only confirmation mechanism.
+## Options to evaluate
 
-## Recommendation
+1. Payment at the business during collection (for example, using the business's existing payment methods).
+2. Online payment in the app before collection.
+3. Support more than one payment method, if operationally and technically justified.
 
-Use **verified provider events as the normal payment-confirmation mechanism**, with an explicit provider API verification/reconciliation path where necessary.
+## Current direction
 
-- Verify webhook signatures and any provider-specific authenticity requirements.
-- Persist provider event identifiers and enforce deduplication.
-- Make payment state transitions idempotent and safe under retries.
-- Update payment and reservation state within a database transaction.
-- Handle out-of-order and late events explicitly.
-- Never expose provider secrets or trust a client-supplied "paid" flag.
-- Keep provider-specific code behind a payment adapter so the provider can be selected independently of the reservation domain.
+Do not make an external payment provider, checkout session, or webhook integration a prerequisite for implementing the reservation flow.
 
-The selected payment provider, supported methods, refund operations, and business payout model remain undecided.
+First decide how customers pay and how businesses receive funds. If online payments are later selected, evaluate provider capabilities and document the integration in a follow-up ADR.
+
+Regardless of payment method:
+
+- A client-side message must not be treated as proof of an online payment.
+- If provider webhooks are used, signatures must be verified and events processed idempotently.
+- Payment failures must not silently undo a valid reservation; any stock release must follow an explicit cancellation/fulfilment policy.
+
+## Open decisions
+
+- Is payment made at the business during pickup or in the app?
+- Which payment methods are needed for the pilot?
+- If online payment is introduced, which provider supports the pilot market and required payout model?
+- How are refunds and business payouts handled?
 
 ## Consequences
 
-### Positive
-
-- Payment status is based on a trusted source rather than browser behaviour.
-- Duplicate deliveries do not create duplicate state transitions.
-- Provider-specific details remain isolated from core reservation logic.
-
-### Negative
-
-- Webhook verification, retries, event persistence, and reconciliation add implementation work.
-- Payment and reservation states need a clearly defined transition policy.
-- Provider outages or delayed events require customer-visible pending states and operational handling.
-
-## Revisit when
-
-Finalize provider-specific details after selecting a payment provider suitable for the pilot market and confirming its webhook, refund, and payout capabilities.
+- Reservation and stock allocation can be implemented independently of payment-provider selection.
+- The MVP avoids premature integration work.
+- Payment operations and commercial terms remain an explicit follow-up decision.
