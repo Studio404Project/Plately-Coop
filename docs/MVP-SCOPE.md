@@ -25,7 +25,7 @@ Plately is not a food-delivery service, courier fleet, table-booking platform, o
 ### For customers
 
 - Find discounted food nearby.
-- See the essential conditions before committing: price, quantity, contents or description, and pickup time.
+- See the essential conditions before committing: price, number of boxes, a general description and relevant allergen information, and pickup time.
 - Reserve and pay through one flow.
 - Collect the order directly from the business.
 
@@ -138,9 +138,9 @@ These decisions affect the product, business model, and technical design. They s
 
 ### Offer format
 
-- Will the initial product use Surprise Boxes, clearly specified discounted dishes/products, or support both?
-- What information must a business provide about contents, ingredients, allergens, and possible substitutions?
-- How should customers understand uncertainty when the exact contents are not guaranteed?
+- **Initial format: Surprise Boxes.** Each offer represents a number of boxes with a broadly described category or expected contents, not a menu of individually selectable dishes. The exact combination may vary with the surplus available.
+- What minimum information must a business provide about the box, ingredients, allergens, dietary suitability, and possible substitutions?
+- How should the interface explain that the exact contents are not guaranteed, while still giving customers enough information to make an informed choice?
 
 ### Availability and reservations
 
@@ -225,14 +225,13 @@ Numerical targets should be set after the pilot geography, partner segment, and 
 The following decisions should be resolved before the MVP implementation is considered fully specified:
 
 1. Initial pilot city and business categories.
-2. Surprise Box, specified products, or a combination.
-3. Required offer details, including ingredients and allergens.
-4. Reservation lifecycle and stock-locking rules.
-5. Payment provider, refund flow, and payout model.
-6. Cancellation, late pickup, no-show, and failed-fulfilment policies.
-7. Partner onboarding and pickup verification process.
-8. Commission model and basic unit economics.
-9. Minimum administration and customer-support workflow.
+2. Required Surprise Box description, ingredients, allergen and dietary information.
+3. Reservation lifecycle and stock-locking rules.
+4. Payment provider, refund flow, and payout model.
+5. Cancellation, late pickup, no-show, and failed-fulfilment policies.
+6. Partner onboarding and pickup verification process.
+7. Commission model and basic unit economics.
+8. Minimum administration and customer-support workflow.
 
 ## 11. Suggested implementation order
 
