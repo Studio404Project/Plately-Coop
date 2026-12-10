@@ -7,7 +7,7 @@
 
 ## 1. Purpose and conventions
 
-This document proposes the first HTTP API boundary for the Plately MVP. It is an API contract draft, not an implementation specification. Request and response fields may change after the payment provider, authentication method, and reservation rules are selected.
+This document proposes the first HTTP API boundary for the Plately MVP. It is an API contract draft, not an implementation specification. Request and response fields may change after authentication and remaining reservation rules are selected.
 
 The API supports one core transaction: a business publishes a Surprise Box offer, a customer reserves one or more boxes, pays, and collects the order using a pickup token.
 
@@ -111,7 +111,7 @@ Proposed offer fields:
 | `pickup_start` | datetime | Start of collection window |
 | `pickup_end` | datetime | End of collection window |
 
-The server validates that price is positive, quantity is a positive integer, and the pickup end is later than the pickup start. Published offer edits that affect paid reservations must not rewrite the price or terms already snapshotted on those reservations.
+The server validates that price is positive, quantity is a positive integer, and the pickup end is later than the pickup start. Published offer edits must not rewrite the price or terms already snapshotted on existing reservations.
 
 ### Reservations and orders
 
@@ -218,8 +218,7 @@ These are illustrative contracts, not live API responses.
   "unit_price": "5.00",
   "total_amount": "10.00",
   "currency": "EUR",
-  "status": "pending_payment",
-  "payment_deadline": "2026-12-10T17:45:00Z"
+  "status": "reserved"
 }
 ```
 
@@ -251,7 +250,6 @@ Suggested HTTP status mapping:
 | 422 | Request fields fail validation |
 | 429 | Rate limit exceeded |
 | 500 | Unexpected server error |
-| 502/503 | Upstream payment provider unavailable or temporarily failing |
 
 Clients should branch on stable machine-readable error codes, not parse human-readable messages.
 
